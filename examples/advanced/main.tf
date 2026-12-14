@@ -13,6 +13,11 @@ resource "aws_sqs_queue" "consumer" {
   sqs_managed_sse_enabled = true
 }
 
+resource "aws_sqs_queue" "only_some_messages" {
+  name                    = "only-some-messages"
+  sqs_managed_sse_enabled = true
+}
+
 module "publisher_subscriptions" {
   source = "../../"
 
@@ -32,7 +37,7 @@ module "publisher_subscriptions" {
       filter_policy_scope = "MessageAttributes"
     }
     only_some_messages = {
-      arn                  = aws_sqs_queue.consumer.arn
+      arn                  = aws_sqs_queue.only_some_messages.arn
       raw_message_delivery = true
 
       // Example to how filter Events on the Payload itself
