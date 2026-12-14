@@ -1,9 +1,5 @@
 locals {
   sqs_queues = var.sqs_queues != null ? var.sqs_queues : {}
-
-  // One queue policy per unique queue, even if several subscriptions point at the same queue.
-  // Multiple policies on the same queue would overwrite each other.
-  unique_queue_arns = toset([for q in local.sqs_queues : q.arn])
 }
 
 resource "aws_sns_topic_subscription" "sqs" {
@@ -19,10 +15,10 @@ resource "aws_sns_topic_subscription" "sqs" {
 }
 
 data "aws_sqs_queue" "this" {
-  for_each = local.unique_queue_arns
+  for_each = local.sqs_queues
   // Ugly hack to extract name from arn,
   //
-  name = regex("[^:]+$", each.value)
+  name = regex("[^:]+$", each.value.arn)
 }
 
 module "allow_send_to_sqs" {
