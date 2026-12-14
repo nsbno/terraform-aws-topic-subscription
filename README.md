@@ -22,7 +22,9 @@ module "publisher_subscriptions" {
   topic = aws_sns_topic.publisher
 
   sqs_queues = {
-    consumer  = aws_sqs_queue.consumer.arn
+    consumer = {
+      arn = aws_sqs_queue.consumer.arn
+    }
   }
 }
 ```
